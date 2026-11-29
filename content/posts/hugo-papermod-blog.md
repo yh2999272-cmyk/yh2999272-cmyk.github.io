@@ -1,32 +1,32 @@
 ---
-title: "用 Hugo 和 PaperMod 搭建个人博客并自动部署"
+title: "用 Hugo 和 PaperMod 搭建博客并自动部署"
 date: 2026-11-27
 draft: false
 author: "缪以恒"
 categories: ["博客搭建"]
 tags: ["Hugo", "PaperMod", "GitHub Pages", "GitHub Actions"]
-summary: "记录在 Ubuntu 虚拟机上从零搭建本博客的全过程：安装 Hugo、引入 PaperMod 主题、配置首页与六大菜单、实现本地搜索，以及用 GitHub Actions 自动发布到 GitHub Pages 的完整配置。"
+summary: "在 Ubuntu 虚拟机上搭建本博客的完整过程：安装 Hugo、以子模块方式引入 PaperMod、配置首页与六个菜单、启用本地搜索，以及通过 GitHub Actions 自动构建并发布到 GitHub Pages 的配置说明。"
 ShowToc: true
 TocOpen: false
 ---
 
-## 为什么选 Hugo
+## Hugo 与 PaperMod
 
-静态博客生成器里，Hugo 以“编译快、单文件可执行、不需要 Node 环境”出名。几百篇文章也能在 1 秒内构建完，非常适合放在配置不高的虚拟机里。主题方面，PaperMod 界面干净、自带深色模式、归档、标签、分类和搜索，几乎开箱即用。
+Hugo 是静态博客生成器，以单个可执行文件分发，无需安装 Node 环境，构建速度较快，适合在配置有限的虚拟机中运行。PaperMod 是 Hugo 的主题之一，提供深色模式、标签、分类、归档和搜索页面，配置项以 `hugo.toml` 中的参数为主。
 
 ## 一、安装 Hugo（extended 版）
 
-Ubuntu 的 apt 源里没有新版 Hugo，直接从 GitHub Releases 下载 deb 包：
+Ubuntu 软件源中的 Hugo 版本较旧，从 GitHub Releases 下载 deb 包安装：
 
 ```bash
 $ cd /tmp
 $ curl -fL -o hugo.deb https://github.com/gohugoio/hugo/releases/download/v0.170.1/hugo_extended_0.170.1_linux-amd64.deb
 $ sudo dpkg -i hugo.deb
 $ hugo version
-hugo v0.170.1+extended linux/amd64 BuildDate=2026-11-24T10:12:33Z
+hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33 linux/amd64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
 ```
 
-一定要选 **extended** 版本：PaperMod 使用 SCSS 样式，标准版会报 `this feature is not available in your current Hugo version`。
+PaperMod 使用 SCSS 编写样式，必须安装 **extended** 版本；标准版构建时会提示 `this feature is not available in your current Hugo version`。
 
 ## 二、创建站点并引入主题
 
@@ -37,11 +37,11 @@ $ git init -b main
 $ git submodule add https://github.com/adityatelange/hugo-PaperMod.git themes/PaperMod
 ```
 
-用 `git submodule` 而不是直接 `git clone`，是因为主题目录要作为仓库的一部分被版本管理，GitHub Actions 构建时加 `submodules: recursive` 才能取到主题源码。
+主题使用 `git submodule` 引入而非直接克隆目录，使主题源码作为仓库的一部分被版本管理；GitHub Actions 检出代码时加 `submodules: recursive` 才能获取主题文件。
 
 ## 三、核心配置
 
-`hugo.toml` 里几个关键项：
+`hugo.toml` 中的关键项：
 
 ```toml
 baseURL = "https://yh2999272-cmyk.github.io/"
@@ -58,9 +58,9 @@ defaultContentLanguage = "zh"
   weight = 60
 ```
 
-`home` 的输出里必须包含 `JSON`，PaperMod 的搜索正是读取 `index.json` 实现的。六个菜单项（首页、关于、标签、分类、归档、搜索）通过 `menu.main` 的 `weight` 控制顺序。
+`home` 输出中必须包含 `JSON`，PaperMod 的搜索页面读取首页生成的 `index.json` 作为数据源。六个菜单项（首页、关于、标签、分类、归档、搜索）通过 `menu.main` 中的 `weight` 确定排列顺序。
 
-首页的自我介绍由 `homeInfoParams` 控制：
+首页的介绍文字由 `homeInfoParams` 配置：
 
 ```toml
 [params.homeInfoParams]
@@ -68,9 +68,9 @@ defaultContentLanguage = "zh"
   Content = "长安大学地球物理学专业本科生，记录 Linux 学习与建站过程。"
 ```
 
-## 四、搜索与归档
+## 四、搜索与归档页面
 
-搜索需要新建一页 `content/search.md`，把 `layout` 指定为 `search`：
+搜索页需要在 `content` 下新建 `search.md`，并将 `layout` 指定为 `search`：
 
 ```markdown
 ---
@@ -81,7 +81,7 @@ placeholder: "输入关键词，例如 Linux、grep、Hugo"
 ---
 ```
 
-归档页不需要写内容，PaperMod 自带 `/archives/` 布局，按年份分组列出全部文章，菜单里链接过去即可。
+归档页由 PaperMod 自带的 `/archives/` 布局生成，按年份分组列出全部文章，只需在菜单中链接该地址，无需编写正文。
 
 ## 五、本地预览与局域网访问
 
@@ -89,11 +89,11 @@ placeholder: "输入关键词，例如 Linux、grep、Hugo"
 $ hugo server --bind 0.0.0.0 -D --port 1313
 ```
 
-`--bind 0.0.0.0` 让服务监听所有网卡，宿主机才能用 `http://192.168.56.101:1313` 打开；`-D` 表示连草稿一起渲染，方便预览。
+`--bind 0.0.0.0` 使服务监听全部网卡，宿主机可通过 `http://192.168.56.101:1313` 访问；`-D` 表示同时渲染草稿文章，便于预览。
 
 ## 六、GitHub Actions 自动部署
 
-仓库根目录新建 `.github/workflows/hugo.yaml`：
+在仓库根目录新建 `.github/workflows/hugo.yaml`：
 
 ```yaml
 name: Deploy Hugo site
@@ -126,9 +126,9 @@ jobs:
           publish_branch: gh-pages
 ```
 
-流程是：推送到 `main` → Actions 检出代码（含主题子模块）→ 安装 Hugo → 构建 → 把 `public/` 推到 `gh-pages` 分支。GitHub Pages 的源设置为 `gh-pages` 分支后，每次推送都会自动更新线上站点。
+执行流程为：推送到 `main` → Actions 检出代码（含主题子模块）→ 安装 Hugo → 构建 → 将 `public/` 目录发布到 `gh-pages` 分支。GitHub Pages 的发布源设置为 `gh-pages` 分支后，每次推送都会更新线上站点。
 
-另外 `.gitignore` 要忽略构建产物：
+`.gitignore` 中需要忽略构建产物：
 
 ```gitignore
 public/
@@ -136,11 +136,11 @@ resources/_gen/
 .hugo_build.lock
 ```
 
-## 踩坑记录
+## 常见问题与处理
 
-1. **主题是空目录**：只 `git clone` 而没有 `git submodule add`，推送到 GitHub 后 Actions 构建失败，报找不到 `themes/PaperMod/layouts`。
-2. **搜索没有结果**：`[outputs]` 里漏了 `JSON`，页面能打开但输入关键词一直转圈。
-3. **推送被拒**：GitHub 不接受密码认证，需要用 Personal Access Token；而且新增 workflow 文件时 Token 必须带 `workflow` 权限，否则报 `refusing to allow a Personal Access Token to create or update workflow`。
-4. **中文乱码**：`hugo.toml` 里设置 `defaultContentLanguage = "zh"` 和 `hasCJKLanguage = true`，摘要和字数统计才正常。
+1. **主题目录为空**：若只克隆主题目录而未使用 `git submodule add`，推送后 Actions 构建会因找不到 `themes/PaperMod/layouts` 而失败。
+2. **搜索无结果**：`[outputs]` 中缺少 `JSON` 时，搜索页可以打开但无法返回结果。
+3. **推送被拒绝**：GitHub 已不接受密码认证，需使用 Personal Access Token；新增工作流文件时 Token 需要 `workflow` 权限，否则报 `refusing to allow a Personal Access Token to create or update workflow`。
+4. **中文摘要显示异常**：在 `hugo.toml` 中设置 `defaultContentLanguage = "zh"` 和 `hasCJKLanguage = true`，摘要与字数统计才按中文规则处理。
 
-博客上线后地址是 <https://yh2999272-cmyk.github.io/>，源码在 [GitHub 仓库](https://github.com/yh2999272-cmyk/yh2999272-cmyk.github.io)。
+博客地址为 <https://yh2999272-cmyk.github.io/>，源码位于 [GitHub 仓库](https://github.com/yh2999272-cmyk/yh2999272-cmyk.github.io)。
