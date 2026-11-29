@@ -1,5 +1,4 @@
 baseURL = "https://yh2999272-cmyk.github.io/"
-languageCode = "zh-cn"
 defaultContentLanguage = "zh"
 title = "缪以恒的博客"
 theme = "PaperMod"
