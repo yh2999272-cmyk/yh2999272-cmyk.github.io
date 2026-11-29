@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: https://yh2999272-cmyk.github.io/sitemap.xml
