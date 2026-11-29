@@ -1,0 +1,84 @@
+baseURL = "https://yh2999272-cmyk.github.io/"
+languageCode = "zh-cn"
+defaultContentLanguage = "zh"
+title = "缪以恒的博客"
+theme = "PaperMod"
+enableRobotsTXT = true
+hasCJKLanguage = true
+
+[pagination]
+  pagerSize = 5
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    noClasses = false
+    style = "dracula"
+
+[params]
+  env = "production"
+  description = "缪以恒的个人博客：Linux 学习笔记、文本处理与 Hugo 建站记录"
+  author = "缪以恒"
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowWordCount = true
+  ShowRssButtonInSectionTermList = true
+  UseHugoToc = true
+  comments = false
+
+  [params.homeInfoParams]
+    Title = "你好，我是缪以恒"
+    Content = "长安大学地质工程与测绘学院地球物理学专业 2023 级本科生。这里记录我的 Linux 课程实验、文本处理笔记和 Hugo 建站过程。"
+
+  [[params.socialIcons]]
+    name = "github"
+    url = "https://github.com/yh2999272-cmyk"
+
+  [[params.socialIcons]]
+    name = "rss"
+    url = "index.xml"
+
+[[menu.main]]
+  identifier = "home"
+  name = "首页"
+  url = "/"
+  weight = 10
+
+[[menu.main]]
+  identifier = "about"
+  name = "关于"
+  url = "/about/"
+  weight = 20
+
+[[menu.main]]
+  identifier = "tags"
+  name = "标签"
+  url = "/tags/"
+  weight = 30
+
+[[menu.main]]
+  identifier = "categories"
+  name = "分类"
+  url = "/categories/"
+  weight = 40
+
+[[menu.main]]
+  identifier = "archives"
+  name = "归档"
+  url = "/archives/"
+  weight = 50
+
+[[menu.main]]
+  identifier = "search"
+  name = "搜索"
+  url = "/search/"
+  weight = 60
